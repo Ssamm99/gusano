@@ -55,6 +55,18 @@ main{flex:1;min-height:0;position:relative}
 #todo span{position:relative}
 #todo.pres span{color:var(--sobre);transition:color .3s .22s}
 #todo[disabled]{opacity:.45;cursor:default}
+.ing{display:flex;align-items:center;gap:6px;flex:none;margin-bottom:10px}
+#ingV{flex:1;min-width:0;height:44px;text-align:left;font-size:15px;font-weight:600;color:var(--suave);display:flex;align-items:baseline;gap:9px;padding:9px 0 0 6px}
+#ingV b{font-size:22px;color:var(--tinta);line-height:1}
+#ingV b.salta{animation:salta .5s cubic-bezier(.3,1.7,.5,1)}
+.ing .mm{height:44px;min-width:58px;padding:0 13px;border-radius:22px;background:var(--alto);font-weight:600;font-size:15px}
+.ing .mm:active{transform:scale(.93)}
+.hrs{display:flex;align-items:flex-end;gap:8px;height:112px;margin:14px 0 6px}
+.hrs div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13px;color:var(--suave);white-space:nowrap}
+.hrs i{display:block;width:100%;max-width:34px;border-radius:8px;background:var(--c1);margin:4px 0 5px;flex:none}
+.hrs i.cero{background:var(--linea)}
+.hrs .hoy{color:var(--tinta);font-weight:600}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #charola{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;flex:none}
 .boc{display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 0 4px;border-radius:18px;min-width:0}
 .boc .f{width:60px;height:60px;position:relative;display:grid;place-items:center;transition:transform .16s}
@@ -92,7 +104,7 @@ nav button[aria-selected=true]::after{content:'';position:absolute;left:50%;bott
 .hb .fila b{font-weight:600}.hb .fila span{color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{height:9px;border-radius:5px;background:var(--linea);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:5px;background:var(--c1)}
-.pag h2{font-size:24px;margin:34px 0 12px}
+.pag h2{font-size:24px;margin:34px 0 12px}.per+h2{margin-top:22px}
 .nota{font-size:15px;color:var(--suave);line-height:1.42;text-wrap:pretty}
 .col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px}
 .col button{min-width:0;text-align:center;border-radius:20px;padding-bottom:4px}
@@ -161,6 +173,7 @@ dialog textarea{resize:vertical;min-height:78px!important}
     <div id="nido"><canvas id="cv" role="img"></canvas><div id="aviso" role="status"></div></div>
     <div id="frase"></div>
     <div class="mando"><div class="dias" id="dias"></div><button id="todo"><i></i><span>Mantén para todo</span></button></div>
+    <div class="ing"><button id="ingV"></button><button class="mm" data-m="15" aria-label="Sumar 15 minutos de inglés">+15</button><button class="mm" data-m="30" aria-label="Sumar 30 minutos de inglés">+30</button></div>
     <div id="charola"></div>
   </section>
   <section class="vista" id="prog" aria-label="Progreso" hidden></section>
@@ -261,7 +274,7 @@ let S, sinDisco=false;
 const lee=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 function guarda(){try{localStorage.setItem(CLAVE,JSON.stringify(S));sinDisco=false;}catch(e){if(!sinDisco){sinDisco=true;setTimeout(()=>avisa('Este navegador no deja guardar datos'),400);}}}
 const copia=o=>JSON.parse(JSON.stringify(o));
-function nuevo(log){const h=hoyK();return{v:2,inicio:h>CUENTA?h:CUENTA,log:log||{},habitos:copia(HABITOS),cadena:copia(CADENA),descanso:['2026-12-31','2027-01-01'],premios:{},puesta:null,sonido:false};}
+function nuevo(log){const h=hoyK();return{v:2,inicio:h>CUENTA?h:CUENTA,log:log||{},habitos:copia(HABITOS),cadena:copia(CADENA),descanso:['2026-12-31','2027-01-01'],premios:{},puesta:null,sonido:false,ingles:{}};}
 function migraViejo(crudo){ // no toca la clave anterior: queda como respaldo
  const log={};let o={};try{o=JSON.parse(crudo)||{};}catch(e){}
  Object.keys(o).forEach(k=>{if(!/^\d{4}-\d\d-\d\d$/.test(k)||!o[k]||typeof o[k]!=='object')return;
@@ -271,7 +284,7 @@ function migraViejo(crudo){ // no toca la clave anterior: queda como respaldo
  return log;}
 function valido(o){return o&&o.v===2&&o.log&&typeof o.log==='object'&&Array.isArray(o.habitos)&&o.habitos.length&&Array.isArray(o.cadena)&&Array.isArray(o.descanso)&&/^\d{4}-\d\d-\d\d$/.test(o.inicio);}
 function carga(){let o=null;try{o=JSON.parse(lee(CLAVE));}catch(e){}
- if(valido(o)){o.premios=o.premios||{};S=o;}else{const l=migraViejo(lee(VIEJA)||'{}');S=nuevo(l);if(Object.keys(l).length)guarda();}} // si no hay nada, no escribe: nunca pisa datos con un gusano vacío
+ if(valido(o)){o.premios=o.premios||{};o.ingles=o.ingles||{};S=o;}else{const l=migraViejo(lee(VIEJA)||'{}');S=nuevo(l);if(Object.keys(l).length)guarda();}} // si no hay nada, no escribe: nunca pisa datos con un gusano vacío
 
 const activo=(h,k)=>h.act.some(([a,b])=>k>=a&&(!b||k<b));
 function habitosDe(k){if(k<LANZA)return VIEJOS;return S.habitos.filter(h=>activo(h,k)||(S.log[k]||{})[h.id]);}
@@ -291,6 +304,11 @@ function rachas(){ // un vacío pausa, dos seguidos reinician, el descanso no cu
   else if(k===h||esDescanso(k))continue;
   else if(++vac>=2)n=0;}
  return{n,rec,pausa:vac===1&&n>0};}
+/* Inglés practicado: minutos por día, sin meta y sin afectar la racha */
+const minIng=k=>S.ingles[k]||0;
+function sumaIng(a,b){let t=0;for(const k in S.ingles)if(k>=a&&k<=b)t+=S.ingles[k];return t;}
+const horas=(m,corto)=>{const h=Math.floor(m/60),n=m%60;return!h?`${n} min`:!n?`${h} h`:corto?`${h}:${dos(n)} h`:`${h} h ${n} min`;};
+function ponIng(k,m){m=Math.max(0,Math.min(1440,Math.round(m)||0));if(m)S.ingles[k]=m;else delete S.ingles[k];guarda();}
 const enSemana=(k,id)=>{const l=lunes(k);let c=0;for(let i=0;i<7;i++)if((S.log[mas(l,i)]||{})[id])c++;return c;};
 
 /* ============ 4. Color y especies del mes ============ */
@@ -599,7 +617,14 @@ function pintaHoy(){const h=hoyK(),ay=mas(h,-1),ds=[ay,h];if(!ds.includes(sel))d
  $('#charola').innerHTML=ord.map(x=>{const on=!!r[x.id],c=x.t==='s'?enSemana(sel,x.id):0,ic=on?IC.si:IC[x.ic];
   return`<button class="boc" data-id="${x.id}" aria-pressed="${on}" aria-label="${esc(x.n)}, ${x.t==='s'?`${c} de ${x.meta} esta semana`:esc(x.d)}"><span class="f"><svg class="ar" viewBox="0 0 60 60" aria-hidden="true">${x.t==='s'?arco(x.meta,c):'<circle class="pi" cx="30" cy="30" r="28" style="opacity:'+(on?1:0)+'"/>'}<circle class="fr" cx="30" cy="30" r="${x.t==='s'?23:28}"/></svg>${ic?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`:`<span class="le gomita">${esc(x.n[0]||'')}</span>`}</span><b>${esc(x.n)}</b><small>${x.t==='s'?`${c} de ${x.meta}`:esc(x.d)||'&nbsp;'}</small></button>`;}).join('');
  $('#todo').disabled=L.filter(x=>x.t==='d').every(x=>r[x.id]);
- $('#todo').hidden=!L.some(x=>x.t==='d');}
+ $('#todo').hidden=!L.some(x=>x.t==='d');pintaIng();}
+function pintaIng(salta){$('#ingV').innerHTML=`Inglés <b class="gomita${salta?' salta':''}">${horas(minIng(sel))}</b>`;$('#ingV').setAttribute('aria-label',`Inglés, ${horas(minIng(sel))} ${sel===hoyK()?'hoy':'el '+nomDia(sel)}. Tocar para corregir`);}
+document.querySelector('.ing').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m){if(minIng(sel)>=1440)return;ponIng(sel,minIng(sel)+ +b.dataset.m);pintaIng(true);da(sel,b,0,null);return;}
+ const k=sel,m=minIng(k),dia=k===hoyK()?'hoy':k===mas(hoyK(),-1)?'ayer':'el '+texto(k,{day:'numeric',month:'long'});
+ abre(`<div class="fila"><h2>Inglés de ${dia}</h2><button class="cer" data-x>Cancelar</button></div><p class="nota" style="margin-top:6px">Todo cuenta: leer, vocabulario, shadowing, podcasts o clases.</p>
+ <div class="dos"><label class="ca">Horas<input id="i1" type="number" inputmode="numeric" min="0" max="23" value="${Math.floor(m/60)||''}" placeholder="0"></label><label class="ca">Minutos<input id="i2" type="number" inputmode="numeric" min="0" max="59" value="${m%60||''}" placeholder="0"></label></div><button class="bt pr" id="ig">Guardar</button>`);
+ $('#ig').onclick=()=>{ponIng(k,60*Math.max(0,+$('#i1').value||0)+Math.max(0,+$('#i2').value||0));cierra();};});
 function marca(k,ids,on){const r=S.log[k]||(S.log[k]={});ids.forEach(i=>{if(on)r[i]=true;else delete r[i];});
  if(k>=LANZA&&(k===hoyK()||!r._r))r._r=S.habitos.filter(h=>h.t==='d'&&activo(h,k)).map(h=>h.id);
  if(!hechos(k).length)delete S.log[k];}
@@ -646,9 +671,10 @@ function pintaProg(){const R={semana:resumen('semana'),mes:resumen('mes'),todo:r
  const meses=[...new Set(Object.keys(S.log).filter(vivo).map(k=>k.slice(0,7)).concat(h.slice(0,7)))].sort().reverse(),ha=hallazgos();
  $('#prog').innerHTML=`<div class="pag"><div class="fila" style="margin-bottom:12px"><h1 style="font-size:32px">Progreso</h1><button class="eng" id="aj" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg></button></div>
  <div class="per">${[['semana','Esta semana'],['mes','Este mes'],['todo','Desde el inicio']].map(([k,n])=>`<button data-p="${k}" class="${joven?'cta':''}" aria-pressed="${k===per}"><b class="gomita">${val(R[k])}</b><span>${n}</span></button>`).join('')}</div>
- <p class="lee">${esc(fr)}</p>
+ ${resumenIng()}
+ <h2>Hábitos</h2><p class="lee" style="margin-top:0">${esc(fr)}</p>
  ${r.hs.map(x=>{const q=x.de?Math.min(1,x.n/x.de):0;return`<div class="hb"><div class="fila"><b>${esc(x.h.n)}</b><span>${x.de?`${x.n} de ${x.de}`:'aún nada'}${!joven&&x.de&&per!=='semana'?`, ${Math.round(q*100)}%`:''}</span></div><div class="bar"><i style="width:${q*100}%"></i></div></div>`;}).join('')}
- <p class="nota" style="margin-top:18px">${joven?'Los conteos de arriba son días con al menos un hábito. ':''}Tu racha más larga es de ${ra.rec} ${ra.rec===1?'día':'días'}.</p>
+ <p class="nota" style="margin-top:18px">${joven?'Los conteos del inicio son días con al menos un hábito. ':''}Tu racha más larga es de ${ra.rec} ${ra.rec===1?'día':'días'}.</p>
  <h2>Mi colección</h2><div class="col">${meses.map(m=>{const x=modelo(m);return`<button data-m="${m}"><canvas></canvas><b>${nombreEsp(x)||'Sin nombre'}</b><small>${may(MESES[x.m])} ${m.slice(0,4)}</small></button>`;}).join('')}</div>
  ${ha.length?`<h2>Hallazgos</h2><p class="nota">Toca uno para ponérselo o quitárselo.</p><div class="hall">${ha.map(i=>`<button data-h="${i}" aria-pressed="${S.puesta===i}" aria-label="${PIEZAS[i]}"><canvas></canvas></button>`).join('')}</div>`:''}</div>`;
  $('#prog').querySelectorAll('[data-m]').forEach(b=>retrato(b.querySelector('canvas'),modelo(b.dataset.m),b.dataset.m===h.slice(0,7)?S.puesta:null));
@@ -656,6 +682,13 @@ function pintaProg(){const R={semana:resumen('semana'),mes:resumen('mes'),todo:r
 $('#prog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='aj')return ajustes();
  if(b.dataset.p){per=b.dataset.p;pintaProg();}if(b.dataset.m)ficha(b.dataset.m);
  if(b.dataset.h){S.puesta=S.puesta===b.dataset.h?null:b.dataset.h;guarda();pintaProg();}});
+function resumenIng(){const h=hoyK(),l=lunes(h);let it,tot;
+ if(per==='semana'){it=[0,1,2,3,4,5,6].map(i=>{const k=mas(l,i);return{n:'LMMJVSD'[i],m:minIng(k),hoy:k===h};});tot=sumaIng(l,h);}
+ else{const a=per==='mes'?h.slice(0,8)+'01':'0000',ks=Object.keys(S.ingles).sort();tot=sumaIng(a,h);it=[];
+  const pri=per==='mes'?lunes(a):ks.length?lunes(ks[0]):l;for(let k=l,i=0;k>=pri&&i<6;k=mas(k,-7),i++){const de=per==='mes'&&k<a?a:k;it.unshift({n:texto(de,{day:'numeric',month:'short'}).replace('.',''),m:sumaIng(de,mas(k,6)),hoy:k===l});}}
+ const mx=Math.max(60,...it.map(x=>x.m)),pas=sumaIng(mas(l,-7),mas(l,-1));
+ return`<h2>Inglés practicado</h2><b class="gomita" style="font-size:34px;display:block">${horas(tot)}</b><p class="nota">${per==='semana'?(pas?`La semana pasada: ${horas(pas)}.`:'Esta semana, por día.'):per==='mes'?'Este mes, por semana.':'Desde el inicio, por semana.'}</p>
+ <div class="hrs">${it.map(x=>`<div class="${x.hoy?'hoy':''}">${x.m?horas(x.m,true).replace(' min','m').replace(' h','h'):''}<i class="${x.m?'':'cero'}" style="height:${x.m?Math.max(8,66*x.m/mx):5}px"></i>${x.n}</div>`).join('')}</div>`;}
 function ficha(m){const x=modelo(m),n=nombreEsp(x),us=new Set();x.dias.forEach(d=>Object.keys(d.r).forEach(r=>us.add(r)));
  const quien=r=>[...new Set(x.dias.flatMap(d=>d.ids).filter(i=>(defDe(i)||{}).rasgo===r).map(i=>defDe(i).n))].join(', ');
  abre(`<div class="fila"><h2>${n||'Sin nombre todavía'}</h2><button class="cer" data-x>Cerrar</button></div><p class="nota">${may(MESES[x.m])} de ${m.slice(0,4)}. ${x.vivos} ${x.vivos===1?'día vivo':'días vivos'}, ${x.oros} ${x.oros===1?'dorado':'dorados'}.</p><canvas class="gr"></canvas>
@@ -701,7 +734,7 @@ function ajustes(){const h=hoyK(),fut=S.descanso.filter(k=>k>=h).sort();
  $('#rr').onclick=()=>{let o=null;const t=$('#rt').value.trim();try{o=JSON.parse(t);}catch(e){}
   if(o&&!o.v&&Object.keys(o).some(k=>/^\d{4}-\d\d-\d\d$/.test(k)))o=nuevo(migraViejo(t));
   if(!valido(o)){$('#rm').textContent='Eso no parece un respaldo del gusano. Copia el texto completo y vuelve a pegarlo.';return;}
-  const n=Object.keys(o.log).length;confirma($('#rr'),`Reemplazar todo por este respaldo de ${n} días`,()=>{o.premios=o.premios||{};S=o;guarda();desp={};cierra();todo_();ve('hoy');avisa('Respaldo restaurado');});};}
+  const n=Object.keys(o.log).length;confirma($('#rr'),`Reemplazar todo por este respaldo de ${n} días`,()=>{o.premios=o.premios||{};o.ingles=o.ingles||{};S=o;guarda();desp={};cierra();todo_();ve('hoy');avisa('Respaldo restaurado');});};}
 function editaH(i){const x=S.habitos[i]||{n:'',d:'',t:'d',meta:3,rasgo:'cresta',va:'',act:[[hoyK(),null]]},pau=i>=0&&!!x.act[x.act.length-1][1];
  const op=(o,v)=>o.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${esc(b)}</option>`).join('');
  abre(`<div class="fila"><h2>${i<0?'Nuevo hábito':'Editar hábito'}</h2><button class="cer" id="hv">Cancelar</button></div>
